@@ -1,0 +1,19 @@
+{
+  "siteTitle": "TRPG 로그 아카이브",
+  "description": "",
+  "defaults": {
+    "privateMessages": "toggle",
+    "hiddenSpeakers": []
+  },
+  "sessions": {
+    "예시-파일이름.html": {
+      "title": "세션 제목을 직접 정하고 싶을 때",
+      "tags": ["DKBG", "캠페인명"],
+      "system": "사용한 룰",
+      "summary": "목록에 보일 한 줄 소개",
+      "privateMessages": "remove",
+      "hiddenSpeakers": ["Nu O.", "Amarei K."],
+      "hidden": false
+    }
+  }
+}

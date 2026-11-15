@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>세션 로그</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;600&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="./">← 목록으로</a>
+  <header class="session-head" id="head"></header>
+
+  <div class="controls">
+    <label class="toggle" id="privateToggle" hidden>
+      <input type="checkbox" id="showPrivate">
+      귓속말·비밀 굴림 보기 <span class="count" id="privateCount"></span>
+    </label>
+    <label class="toggle">
+      <input type="checkbox" id="showRolls" checked>
+      주사위 굴림 보기
+    </label>
+  </div>
+
+  <main class="log hide-private" id="log"><p class="empty">불러오는 중…</p></main>
+</div>
+
+<script src="js/roll20-parser.js"></script>
+<script src="js/log-viewer.js"></script>
+<script src="js/speaker-filter.js"></script>
+<script>
+(async function () {
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const logEl = document.getElementById('log');
+  const id = new URLSearchParams(location.search).get('id');
+  if (!id || !/^[\w-]+$/.test(id)) {
+    logEl.innerHTML = '<p class="empty">세션을 찾을 수 없어요.</p>';
+    return;
+  }
+
+  let s;
+  try {
+    const res = await fetch(`data/sessions/${id}.json`);
+    if (!res.ok) throw new Error(res.status);
+    s = await res.json();
+  } catch (e) {
+    logEl.innerHTML = '<p class="empty">세션을 찾을 수 없어요.</p>';
+    return;
+  }
+
+  document.title = `${s.title} · 세션 로그`;
+  const date = s.startedAt
+    ? new Date(s.startedAt).toLocaleString('ko-KR', { year: 'numeric', month: 'long', day: 'numeric', weekday: 'short', hour: '2-digit', minute: '2-digit' })
+    : '';
+  const end = s.endedAt ? new Date(s.endedAt).toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' }) : '';
+  document.getElementById('head').innerHTML = `
+    <div class="meta">${s.tags.map((t) => `<span class="tag">${esc(t)}</span>`).join('')}${s.system ? `<span>${esc(s.system)}</span>` : ''}</div>
+    <h1>${esc(s.title)}</h1>
+    <div class="meta">
+      ${date ? `<span>${esc(date)}${end ? ` ~ ${esc(end)}` : ''}</span>` : ''}
+      <span>메시지 ${s.messageCount}개</span>
+    </div>
+    ${s.summary ? `<p>${esc(s.summary)}</p>` : ''}
+    <div class="cast session-cast" id="cast"></div>`;
+
+  LogViewer.render(logEl, s);
+  SpeakerFilter.attach({ castEl: document.getElementById('cast'), logEl, speakers: s.speakers, defaults: s.hiddenSpeakers });
+
+  // 귓속말·비밀 굴림 토글 (선택 상태는 이 브라우저에 기억)
+  const box = document.getElementById('showPrivate');
+  if (s.privateCount) {
+    document.getElementById('privateToggle').hidden = false;
+    document.getElementById('privateCount').textContent = s.privateCount;
+    let saved = false;
+    try { saved = localStorage.getItem('showPrivate') === '1'; } catch (e) {}
+    box.checked = saved;
+    logEl.classList.toggle('hide-private', !saved);
+    box.addEventListener('change', () => {
+      logEl.classList.toggle('hide-private', !box.checked);
+      try { localStorage.setItem('showPrivate', box.checked ? '1' : '0'); } catch (e) {}
+    });
+  }
+  const rolls = document.getElementById('showRolls');
+  rolls.addEventListener('change', () => logEl.classList.toggle('hide-rolls', !rolls.checked));
+})();
+</script>
+</body>
+</html>

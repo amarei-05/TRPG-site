@@ -1,0 +1,11 @@
+{
+  "name": "trpg-log-archive",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs"
+  },
+  "dependencies": {
+    "jsdom": "^26.0.0"
+  }
+}

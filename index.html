@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TRPG 로그 아카이브</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="site-head">
+    <h1 id="siteTitle"><a href="./">TRPG 로그 아카이브</a></h1>
+    <span class="sub" id="count"></span>
+  </header>
+
+  <div class="toolbar">
+    <input class="search" id="q" type="search" placeholder="제목, 태그, 캐릭터 이름으로 찾기">
+  </div>
+  <div class="chips" id="tags"></div>
+  <main class="sessions" id="list"></main>
+</div>
+
+<script>
+(async function () {
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const fmtDate = (iso) => iso ? new Date(iso).toLocaleDateString('ko-KR', { year: 'numeric', month: 'long', day: 'numeric', weekday: 'short' }) : '날짜 없음';
+  const fmtDur = (a, b) => {
+    if (!a || !b) return '';
+    const min = Math.round((new Date(b) - new Date(a)) / 60000);
+    return min >= 60 ? `${Math.floor(min / 60)}시간 ${min % 60}분` : `${min}분`;
+  };
+
+  const list = document.getElementById('list');
+  let data;
+  try {
+    data = await (await fetch('data/index.json', { cache: 'no-cache' })).json();
+  } catch (e) {
+    list.innerHTML = location.protocol === 'file:'
+      ? '<p class="empty">index.html을 직접 열면 동작하지 않아요.<br>npm run build 후 npx serve _site 로 열거나, GitHub Pages 주소로 확인해 주세요.</p>'
+      : '<p class="empty">목록(data/index.json)을 불러오지 못했어요.<br>GitHub Settings → Pages의 Source가 "GitHub Actions"인지, Actions 빌드가 성공했는지 확인해 주세요.</p>';
+    return;
+  }
+  document.title = data.siteTitle;
+  document.querySelector('#siteTitle a').textContent = data.siteTitle;
+
+  const sessions = data.sessions;
+  const allTags = [...new Set(sessions.flatMap((s) => s.tags))];
+  let activeTag = null;
+
+  const tagBox = document.getElementById('tags');
+  tagBox.innerHTML = allTags.map((t) => `<button class="chip" data-tag="${esc(t)}">${esc(t)}</button>`).join('');
+  tagBox.addEventListener('click', (e) => {
+    const b = e.target.closest('.chip');
+    if (!b) return;
+    activeTag = activeTag === b.dataset.tag ? null : b.dataset.tag;
+    tagBox.querySelectorAll('.chip').forEach((c) => c.classList.toggle('on', c.dataset.tag === activeTag));
+    draw();
+  });
+  const q = document.getElementById('q');
+  q.addEventListener('input', draw);
+
+  function draw() {
+    const term = q.value.trim().toLowerCase();
+    const shown = sessions.filter((s) => {
+      if (activeTag && !s.tags.includes(activeTag)) return false;
+      if (!term) return true;
+      return [s.title, s.roll20Title, s.summary, s.system, ...s.tags, ...s.speakers.map((p) => p.name)]
+        .filter(Boolean).join(' ').toLowerCase().includes(term);
+    });
+    document.getElementById('count').textContent = `세션 ${shown.length}개`;
+    if (!shown.length) {
+      list.innerHTML = `<p class="empty">${sessions.length ? '조건에 맞는 세션이 없어요.' : 'logs 폴더에 Roll20 로그를 올리면 여기에 나타나요.'}</p>`;
+      return;
+    }
+    list.innerHTML = shown.map((s) => `
+      <a class="card" href="session.html?id=${encodeURIComponent(s.id)}">
+        <div class="card-top">
+          <span>${esc(fmtDate(s.startedAt))}</span>
+          ${s.startedAt ? `<span>· ${esc(fmtDur(s.startedAt, s.endedAt))}</span>` : ''}
+          ${s.system ? `<span>· ${esc(s.system)}</span>` : ''}
+          ${s.tags.map((t) => `<span class="tag">${esc(t)}</span>`).join('')}
+        </div>
+        <h2>${esc(s.title)}</h2>
+        ${s.summary ? `<p class="summary">${esc(s.summary)}</p>` : ''}
+        <div class="cast">
+          ${s.speakers.map((p) => `<span class="who">${p.avatar ? `<img src="${esc(p.avatar)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : `<span class="noimg">${esc(p.name.slice(0, 1))}</span>`}${esc(p.name)}${p.isGM ? ' (GM)' : ''}</span>`).join('')}
+        </div>
+      </a>`).join('');
+  }
+  draw();
+})();
+</script>
+</body>
+</html>

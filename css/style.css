@@ -1,0 +1,117 @@
+:root {
+  --bg: #15161b;
+  --panel: #1d1f26;
+  --panel-2: #252832;
+  --line: #2f3340;
+  --text: #e6e6ea;
+  --muted: #9a9fae;
+  --accent: #b9a4ff;
+  --accent-2: #6fd3c7;
+  --private: #e0a95b;
+  --radius: 12px;
+  --font: "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--font); }
+body { line-height: 1.6; }
+a { color: var(--accent); }
+.wrap { max-width: 860px; margin: 0 auto; padding: 32px 20px 80px; }
+
+/* ---------- 상단 ---------- */
+.site-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 24px; }
+.site-head h1 { font-size: 22px; margin: 0; letter-spacing: -0.02em; }
+.site-head h1 a { color: inherit; text-decoration: none; }
+.site-head .sub { color: var(--muted); font-size: 14px; }
+
+/* ---------- 목록 ---------- */
+.toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+.search { flex: 1 1 240px; background: var(--panel); border: 1px solid var(--line); color: var(--text); border-radius: 999px; padding: 10px 16px; font: inherit; }
+.search:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 20px; }
+.chip { border: 1px solid var(--line); background: var(--panel); color: var(--muted); border-radius: 999px; padding: 4px 12px; font: inherit; font-size: 13px; cursor: pointer; }
+.chip.on { background: var(--accent); color: #17141f; border-color: var(--accent); }
+
+.sessions { display: grid; gap: 12px; }
+.card { display: block; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 20px; color: inherit; text-decoration: none; transition: border-color .15s, transform .15s; }
+.card:hover { border-color: var(--accent); transform: translateY(-1px); }
+.card-top { display: flex; gap: 8px; align-items: center; color: var(--muted); font-size: 13px; margin-bottom: 4px; flex-wrap: wrap; }
+.card h2 { font-size: 18px; margin: 0 0 6px; letter-spacing: -0.01em; }
+.card p.summary { margin: 0 0 10px; color: var(--muted); font-size: 14px; }
+.tag { background: var(--panel-2); border-radius: 6px; padding: 1px 8px; font-size: 12px; color: var(--accent-2); }
+.cast { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.cast .who { display: inline-flex; align-items: center; gap: 6px; background: var(--panel-2); border-radius: 999px; padding: 2px 10px 2px 2px; font-size: 13px; }
+.cast img, .cast .noimg { width: 24px; height: 24px; border-radius: 50%; object-fit: cover; background: var(--line); display: inline-grid; place-items: center; font-size: 12px; }
+.empty { color: var(--muted); text-align: center; padding: 60px 0; }
+
+/* ---------- 세션 상단 ---------- */
+.back { color: var(--muted); text-decoration: none; font-size: 14px; }
+.back:hover { color: var(--text); }
+.session-head { margin: 16px 0 20px; }
+.session-head h1 { font-size: 26px; margin: 4px 0 8px; letter-spacing: -0.02em; }
+.session-head .meta { color: var(--muted); font-size: 14px; display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.controls { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 10px 0; margin-bottom: 8px; background: linear-gradient(var(--bg) 80%, transparent); }
+.toggle { display: inline-flex; align-items: center; gap: 8px; background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 6px 14px; font-size: 13px; cursor: pointer; user-select: none; }
+.toggle input { accent-color: var(--private); }
+.toggle .count { color: var(--private); }
+
+/* ---------- 로그 ---------- */
+.log { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 0; overflow: hidden; }
+.log.hide-private .lg-private { display: none; }
+.log.hide-rolls [data-type="roll"] { display: none; }
+
+.lg-msg { display: flex; gap: 12px; padding: 6px 20px; }
+.lg-msg:not(.continued) { margin-top: 10px; }
+.lg-msg.continued { padding-top: 1px; padding-bottom: 1px; }
+.lg-avatar, .lg-avatar-space { width: 40px; height: 40px; flex: none; }
+.lg-avatar { border-radius: 50%; object-fit: cover; background: var(--panel-2); }
+.lg-avatar-empty { display: grid; place-items: center; color: var(--muted); font-weight: 600; }
+.lg-avatar-space { height: 0; }
+.lg-main { min-width: 0; flex: 1; }
+.lg-head { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+.lg-name { font-weight: 700; }
+.lg-gm { font-size: 11px; background: var(--accent); color: #17141f; border-radius: 4px; padding: 0 6px; font-weight: 700; }
+.lg-badge { font-size: 11px; border: 1px solid var(--private); color: var(--private); border-radius: 4px; padding: 0 6px; }
+.lg-time { color: var(--muted); font-size: 12px; }
+.lg-body { overflow-wrap: anywhere; }
+.lg-body img, .lg-desc img { max-width: 100%; height: auto; border-radius: 8px; }
+.lg-private .lg-body { color: #f0d6b0; }
+.lg-msg.lg-private { background: rgba(224, 169, 91, .06); }
+
+/* 나레이션(desc): 연속된 줄을 한 블록으로 */
+.lg-narration {
+  position: relative;
+  margin: 14px 20px;
+  padding: 2px 0 2px 20px;
+  border-left: 3px solid var(--accent);
+  font-family: "Noto Serif KR", "Nanum Myeongjo", "Batang", serif;
+  color: #ddd8ee;
+  line-height: 1.8;
+}
+.lg-desc { padding: 2px 0; overflow: hidden; overflow-wrap: anywhere; }
+.lg-desc a { display: inline-block; }
+.lg-desc a[style*="display: block"] { margin: 6px 0 !important; border-radius: 6px; font-family: var(--font); }
+.lg-emote { padding: 6px 28px; color: var(--accent-2); font-style: italic; }
+.lg-system { padding: 6px 28px; color: var(--muted); font-size: 13px; text-align: center; }
+
+/* 주사위 */
+.lg-roll { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; background: var(--panel-2); border-radius: 8px; padding: 4px 10px; }
+.lg-roll-expr { color: var(--muted); font-size: 13px; }
+.lg-die { min-width: 24px; height: 24px; display: inline-grid; place-items: center; border: 1px solid var(--line); border-radius: 6px; font-size: 13px; padding: 0 4px; }
+.lg-die.dropped { opacity: .4; text-decoration: line-through; }
+.lg-roll-total { font-weight: 700; color: var(--accent-2); }
+
+/* Roll20 롤 템플릿 */
+.lg-body [class^="sheet-rolltemplate"] table, .lg-body table { border-collapse: collapse; background: var(--panel-2); border-radius: 8px; overflow: hidden; margin: 4px 0; min-width: 220px; }
+.lg-body caption { caption-side: top; padding: 6px; }
+.lg-body caption a { margin: 0 !important; border-radius: 8px 8px 0 0; }
+.lg-body td, .lg-body th { padding: 4px 10px; border-top: 1px solid var(--line); text-align: left; }
+.lg-body .inlinerollresult { display: inline-block; min-width: 22px; text-align: center; background: var(--accent); color: #17141f; border-radius: 5px; padding: 0 6px; font-weight: 700; cursor: help; }
+
+@media (max-width: 560px) {
+  .wrap { padding: 20px 12px 60px; }
+  .lg-msg { padding-left: 12px; padding-right: 12px; }
+  .lg-avatar, .lg-avatar-space { width: 32px; }
+  .lg-avatar { height: 32px; }
+  .lg-narration { margin: 14px 12px; padding: 2px 0 2px 14px; }
+  .lg-emote { padding-left: 16px; padding-right: 16px; }
+}
